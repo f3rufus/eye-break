@@ -1,0 +1,54 @@
+{
+  "@@locale": "ru",
+
+  "appTitle": "Eye Break",
+  "appSubtitle": "Правило 20-20-20 для здоровья глаз",
+
+  "statusActive": "Защита активна",
+  "statusInactive": "Защита выключена",
+  "statusDescActive": "Напоминание каждые {minutes} мин",
+  "@statusDescActive": {
+    "placeholders": {
+      "minutes": { "type": "int" }
+    }
+  },
+  "statusDescInactive": "Нажмите, чтобы включить",
+
+  "intervalLabel": "Интервал напоминания",
+  "intervalMinutes": "{minutes} мин",
+  "@intervalMinutes": {
+    "placeholders": {
+      "minutes": { "type": "int" }
+    }
+  },
+  "intervalHour": "1 ч",
+
+  "hintText": "Каждые 20 минут смотри на предмет в 6 метрах от тебя в течение 20 секунд. Это снимает усталость глаз.",
+
+  "notificationTitle": "Дай глазам отдохнуть 👁️",
+
+  "notificationBody0": "Посмотри на предмет в 6 метрах от тебя и удерживай взгляд 20 секунд. Глаза скажут спасибо.",
+  "notificationBody1": "Время для паузы! Найди любой предмет примерно в 6 метрах и смотри на него 20 секунд.",
+  "notificationBody2": "Правило 20-20-20: посмотри вдаль (~6 м) на 20 секунд — это расслабляет мышцы глаз.",
+  "notificationBody3": "Дай глазам передышку — выбери предмет в 6 метрах и задержи на нём взгляд на 20 секунд.",
+  "notificationBody4": "Пора сделать перерыв для глаз! Посмотри вдаль (~6 м) всего на 20 секунд.",
+  "notificationBody5": "Глаза устали от экрана. Посмотри на что-нибудь вдали (~6 м) в течение 20 секунд.",
+
+  "serviceNotificationTitle": "Eye Break активен",
+  "serviceNotificationDesc": "Напомню через {minutes} мин",
+  "@serviceNotificationDesc": {
+    "placeholders": {
+      "minutes": { "type": "int" }
+    }
+  },
+
+  "permissionDialogTitle": "Нужно разрешение",
+  "permissionDialogBody": "Для показа напоминаний приложению нужно разрешение на уведомления. Пожалуйста, откройте настройки и включите уведомления для Eye Break.",
+  "permissionDialogCancel": "Отмена",
+  "permissionDialogSettings": "Открыть настройки",
+
+  "themeSystem": "Системная",
+  "themeLight": "Светлая",
+  "themeDark": "Тёмная",
+  "themeLabel": "Тема"
+}

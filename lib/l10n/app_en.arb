@@ -1,0 +1,54 @@
+{
+  "@@locale": "en",
+
+  "appTitle": "Eye Break",
+  "appSubtitle": "20-20-20 rule for eye health",
+
+  "statusActive": "Protection active",
+  "statusInactive": "Protection off",
+  "statusDescActive": "Reminder every {minutes} min",
+  "@statusDescActive": {
+    "placeholders": {
+      "minutes": { "type": "int" }
+    }
+  },
+  "statusDescInactive": "Tap to enable",
+
+  "intervalLabel": "Reminder interval",
+  "intervalMinutes": "{minutes} min",
+  "@intervalMinutes": {
+    "placeholders": {
+      "minutes": { "type": "int" }
+    }
+  },
+  "intervalHour": "1 hr",
+
+  "hintText": "Every 20 minutes, look at something ~20 feet away for 20 seconds. This relieves eye strain.",
+
+  "notificationTitle": "Rest your eyes 👁️",
+
+  "notificationBody0": "Look at something 20 feet away for 20 seconds. Your eyes will thank you.",
+  "notificationBody1": "Time for a 20-second eye break! Find a distant object (~20 ft) and focus on it.",
+  "notificationBody2": "20-20-20 reminder: look 20 feet away for 20 seconds to relax your eye muscles.",
+  "notificationBody3": "Give your eyes a rest — pick any object 20 feet away and stare at it for 20 seconds.",
+  "notificationBody4": "Eye break time! Gaze into the distance (~20 ft) for just 20 seconds.",
+  "notificationBody5": "Your eyes have been working hard. Look at something far away (~20 ft) for 20 seconds.",
+
+  "serviceNotificationTitle": "Eye Break is active",
+  "serviceNotificationDesc": "Reminder in {minutes} min",
+  "@serviceNotificationDesc": {
+    "placeholders": {
+      "minutes": { "type": "int" }
+    }
+  },
+
+  "permissionDialogTitle": "Permission required",
+  "permissionDialogBody": "Eye Break needs permission to show notifications. Please open settings and enable notifications for Eye Break.",
+  "permissionDialogCancel": "Cancel",
+  "permissionDialogSettings": "Open settings",
+
+  "themeSystem": "System",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "themeLabel": "Theme"
+}
