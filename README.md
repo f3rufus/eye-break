@@ -8,7 +8,13 @@ Unlike most reminder apps, Eye Break only counts time while your screen is actua
 
 ---
 
-## How it works
+### History and Reason for Creation
+
+My grandfather was diagnosed with macular degeneration, and doctors recommended that he avoid eye strain to slow down his vision loss. With no other entertainment, he spends a lot of time playing card games on his tablet, and of course, he forgets to take regular breaks, which are crucial. I started looking for an app that would remind him to take breaks only when he's actually using the tablet, rather than ringing every 20 minutes like a simple timer. But I couldn't find any such apps (maybe they exist, I just couldn't find them). So I decided to use AI to create my own app to solve this problem. I'm now making the app open source in the hopes that it will help someone else preserve their vision.
+
+The app code is written using Claude. I've only verified the logic, localized it, and tested the app.
+
+### How it works
 
 - Timer starts when you unlock your screen
 - Timer **pauses** when the screen turns off
@@ -16,7 +22,7 @@ Unlike most reminder apps, Eye Break only counts time while your screen is actua
 - If the screen was off for **1 minute or more** — the timer resets (you've taken a real break)
 - When the timer finishes, you get a notification reminding you to look into the distance
 
-## Features
+### Features
 
 - ✅ Smart screen-aware timer (not just a dumb interval)
 - ✅ Configurable interval: 5, 10, 15, 20, 25, 30, 45, or 60 minutes
@@ -26,21 +32,21 @@ Unlike most reminder apps, Eye Break only counts time while your screen is actua
 - ✅ Auto-starts after device reboot
 - ✅ No ads, no tracking, no internet permission
 
-## Screenshots
+### Screenshots
 
 > *(coming soon)*
 
-## Download
+### Download
 
 - **F-Droid**: *(coming soon)*
 - **Direct APK**: see [Releases](../../releases)
 
-## Requirements
+### Requirements
 
 - Android 5.0 (API 21) or higher
 - Notification permission (Android 13+)
 
-## Building from source
+### Building from source
 
 ```bash
 # Clone the repository
@@ -62,7 +68,7 @@ flutter build apk --release
 
 Flutter 3.x or higher is required. [Install Flutter](https://docs.flutter.dev/get-started/install)
 
-## Project structure
+### Project structure
 
 ```
 lib/
@@ -83,7 +89,7 @@ android/app/src/main/kotlin/.../
 └── BootReceiver.kt            # Auto-start on boot
 ```
 
-## Contributing
+### Contributing
 
 Contributions are welcome! Please read [CONTRIBUTING.md](.github/CONTRIBUTING.md) first.
 
@@ -91,9 +97,8 @@ Some ideas for future improvements:
 - [ ] Windows and Linux support
 - [ ] Schedule (e.g. don't remind at night)
 - [ ] Custom notification text
-- [ ] Statistics screen
 
-## License
+### License
 
 [MIT](LICENSE) © 2026 f3rufus
 
@@ -101,17 +106,23 @@ Some ideas for future improvements:
 
 ## Русский
 
-Умное приложение-напоминалка для Android, реализующее **правило 20-20-20**: каждые 20 минут смотри на предмет в 20 футах (~6 метрах) в течение 20 секунд — это снижает усталость глаз.
+Умное приложение-напоминалка для Android, реализующее **правило 20-20-20**: каждые 20 минут смотри на предмет в 20 футах (~6 метров) в течение 20 секунд — это снижает усталость глаз.
 
 В отличие от большинства подобных приложений, Eye Break считает время **только пока экран включён и разблокирован**.
 
+### История и причина создания
+
+У моего дедушки выявили макулярную дистрофию сетчатки, и врачи рекомендовали ему не переутомлять глаза, чтобы замедлить потерю зрения. За отсутствием иных развлечений, он очень много времени проводит за игрой в карточные игры на планшете, и конечно же забывает делать регулярные перерывы, которые здесь крайне важны. Я стал искать приложение, которое бы могло напоминать ему сделать перерыв только когда он действительно пользуется планшетом, а не звенит каждые 20 минут как простой таймер. Но я не обнаружил ни одного такого приложения (возможно, они существуют, просто я не нашел). Тогда я решил с помощью AI написать собственное приложение для решения этой задачи. Теперь выкладываю приложение в открытый доступ в надежде, что приложение поможет кому-нибудь ещё сохранить своё зрение.
+
+Код приложения написан с помощью Claude. Я только проверил логику, сделал локализацию и протестировал приложение.
+
 ### Как это работает
 
-- Таймер запускается когда ты разблокируешь экран
+- Таймер запускается когда разблокирован экран
 - Таймер **приостанавливается** когда экран гаснет
-- Если экран не работал **меньше минуты** — таймер продолжается с того же места
-- Если экран не работал **минуту и дольше** — таймер сбрасывается
-- По истечении времени приходит уведомление с напоминанием
+- Если экран был отключен **меньше минуты** — таймер продолжается с того же места
+- Но если экран был отключен **минуту и дольше** — таймер сбрасывается
+- По истечении времени приходит уведомление с напоминанием сделать перерыв
 
 ### Возможности
 
@@ -137,6 +148,11 @@ flutter pub get
 dart run flutter_launcher_icons
 flutter run
 ```
+
+### Идеи для дальнейшего развития приложения:
+- [ ] Версии для Windows и Linux
+- [ ] Расписание (например, не напоминать ночью)
+- [ ] Пользовательский текст уведомлений
 
 ### Лицензия
 
