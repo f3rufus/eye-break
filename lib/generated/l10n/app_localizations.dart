@@ -67,8 +67,8 @@ abstract class AppLocalizations {
 
   final String localeName;
 
-  static AppLocalizations of(BuildContext context) {
-    return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
+  static AppLocalizations? of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations);
   }
 
   static const LocalizationsDelegate<AppLocalizations> delegate =
@@ -110,16 +110,34 @@ abstract class AppLocalizations {
   /// **'20-20-20 rule for eye health'**
   String get appSubtitle;
 
+  /// No description provided for @navHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get navHome;
+
+  /// No description provided for @navSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get navSettings;
+
+  /// No description provided for @navAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get navAbout;
+
   /// No description provided for @statusActive.
   ///
   /// In en, this message translates to:
-  /// **'Protection active'**
+  /// **'Reminders active'**
   String get statusActive;
 
   /// No description provided for @statusInactive.
   ///
   /// In en, this message translates to:
-  /// **'Protection off'**
+  /// **'Reminders off'**
   String get statusInactive;
 
   /// No description provided for @statusDescActive.
@@ -140,23 +158,209 @@ abstract class AppLocalizations {
   /// **'Reminder interval'**
   String get intervalLabel;
 
-  /// No description provided for @intervalMinutes.
+  /// No description provided for @intervalValue.
   ///
   /// In en, this message translates to:
   /// **'{minutes} min'**
-  String intervalMinutes(int minutes);
+  String intervalValue(int minutes);
 
-  /// No description provided for @intervalHour.
+  /// No description provided for @settingsTitle.
   ///
   /// In en, this message translates to:
-  /// **'1 hr'**
-  String get intervalHour;
+  /// **'Settings'**
+  String get settingsTitle;
 
-  /// No description provided for @hintText.
+  /// No description provided for @settingsTheme.
   ///
   /// In en, this message translates to:
-  /// **'Every 20 minutes, look at something ~20 feet away for 20 seconds. This relieves eye strain.'**
-  String get hintText;
+  /// **'Theme'**
+  String get settingsTheme;
+
+  /// No description provided for @themeSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get themeSystem;
+
+  /// No description provided for @themeLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get themeLight;
+
+  /// No description provided for @themeDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get themeDark;
+
+  /// No description provided for @settingsLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Interface language'**
+  String get settingsLanguage;
+
+  /// No description provided for @langSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get langSystem;
+
+  /// No description provided for @langEnglish.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get langEnglish;
+
+  /// No description provided for @langRussian.
+  ///
+  /// In en, this message translates to:
+  /// **'Русский'**
+  String get langRussian;
+
+  /// No description provided for @settingsAboutAutostart.
+  ///
+  /// In en, this message translates to:
+  /// **'How does this work?'**
+  String get settingsAboutAutostart;
+
+  /// No description provided for @settingsScreenOffReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset timer after screen off'**
+  String get settingsScreenOffReset;
+
+  /// No description provided for @settingsScreenOffResetDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'If the screen is off longer than this, the timer resets'**
+  String get settingsScreenOffResetDesc;
+
+  /// No description provided for @settingsScreenOffResetValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds} sec'**
+  String settingsScreenOffResetValue(int seconds);
+
+  /// No description provided for @settingsFreezeTimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Freeze timer after idle'**
+  String get settingsFreezeTimer;
+
+  /// No description provided for @settingsFreezeTimerDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop counting if no activity for this long'**
+  String get settingsFreezeTimerDesc;
+
+  /// No description provided for @settingsFreezeValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds} sec'**
+  String settingsFreezeValue(int seconds);
+
+  /// No description provided for @settingsResetTimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset timer after idle'**
+  String get settingsResetTimer;
+
+  /// No description provided for @settingsResetTimerDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset the timer if idle for this long'**
+  String get settingsResetTimerDesc;
+
+  /// No description provided for @settingsResetValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds} sec'**
+  String settingsResetValue(int seconds);
+
+  /// No description provided for @settingsStartup.
+  ///
+  /// In en, this message translates to:
+  /// **'Launch at Windows startup'**
+  String get settingsStartup;
+
+  /// No description provided for @settingsStartupDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Eye Break will start automatically when you log in'**
+  String get settingsStartupDesc;
+
+  /// No description provided for @settingsScreenshot.
+  ///
+  /// In en, this message translates to:
+  /// **'Screen change detection (coming soon)'**
+  String get settingsScreenshot;
+
+  /// No description provided for @settingsScreenshotDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Detect activity by comparing screenshots — catches video players not registered in system media'**
+  String get settingsScreenshotDesc;
+
+  /// No description provided for @popupAndroidTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How the timer works'**
+  String get popupAndroidTitle;
+
+  /// No description provided for @popupAndroidBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The timer runs while your screen is on and unlocked.\n\nIf your screen turns off briefly (less than the time you set here), the timer continues where it left off — a short interruption won\'t reset your progress.\n\nIf the screen stays off longer, the timer resets. You\'ve taken a real break!'**
+  String get popupAndroidBody;
+
+  /// No description provided for @popupWindowsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How the timers work'**
+  String get popupWindowsTitle;
+
+  /// No description provided for @popupWindowsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Eye Break uses three internal timers:\n\n⏱ Main timer — counts your active screen time and fires a reminder when the interval is reached.\n\n❄️ Freeze timer — if you stop moving the mouse or typing, the main timer pauses after this threshold. This prevents false reminders when you\'ve stepped away or are reading a long static page.\nIncrease this value if you often read long texts without touching the mouse. Decrease it if you frequently glance away from the screen — the timer will then be more accurate.\n\n🔄 Reset timer — if the pause lasts even longer, the main timer resets to zero. You\'ve taken a real break, so the count starts fresh when you return.\nIncrease this value if you want only long breaks to reset the timer. Decrease it if reminders feel too frequent despite you regularly stepping away.\n\nThese settings let you tune Eye Break to your habits. Regular breaks matter — but so does not getting annoyed by reminders that feel unfair.'**
+  String get popupWindowsBody;
+
+  /// No description provided for @popupClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Got it'**
+  String get popupClose;
+
+  /// No description provided for @aboutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'About Eye Break'**
+  String get aboutTitle;
+
+  /// No description provided for @aboutVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version}'**
+  String aboutVersion(String version);
+
+  /// No description provided for @aboutBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Staring at a screen for extended periods forces your eye muscles to hold a fixed focus — like holding your arm in one position for hours. Over time, this causes eye strain, headaches, blurred vision, and in the long term may contribute to myopia progression.\n\nThe American Academy of Ophthalmology recommends the 20-20-20 rule: every 20 minutes, look at something about 20 feet (6 metres) away for at least 20 seconds. This gives your eye muscles a chance to relax.\n\nEye Break reminds you to do exactly that — and only counts time while you\'re actually in front of the screen.'**
+  String get aboutBody;
+
+  /// No description provided for @aboutSourceCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Source code on GitHub'**
+  String get aboutSourceCode;
+
+  /// No description provided for @aboutCopyright.
+  ///
+  /// In en, this message translates to:
+  /// **'© 2026 f3rufus — MIT License'**
+  String get aboutCopyright;
 
   /// No description provided for @notificationTitle.
   ///
@@ -236,29 +440,23 @@ abstract class AppLocalizations {
   /// **'Open settings'**
   String get permissionDialogSettings;
 
-  /// No description provided for @themeSystem.
+  /// No description provided for @settingsAutostart.
   ///
   /// In en, this message translates to:
-  /// **'System'**
-  String get themeSystem;
+  /// **'Launch on device startup'**
+  String get settingsAutostart;
 
-  /// No description provided for @themeLight.
+  /// No description provided for @settingsAutostartDesc.
   ///
   /// In en, this message translates to:
-  /// **'Light'**
-  String get themeLight;
+  /// **'Eye Break will start automatically after reboot'**
+  String get settingsAutostartDesc;
 
-  /// No description provided for @themeDark.
+  /// No description provided for @settingsAutostartHint.
   ///
   /// In en, this message translates to:
-  /// **'Dark'**
-  String get themeDark;
-
-  /// No description provided for @themeLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Theme'**
-  String get themeLabel;
+  /// **'Note: some manufacturers (Samsung, Xiaomi, etc.) may prevent background apps from auto-starting. If reminders stop after reboot, check your battery optimization settings.'**
+  String get settingsAutostartHint;
 }
 
 class _AppLocalizationsDelegate

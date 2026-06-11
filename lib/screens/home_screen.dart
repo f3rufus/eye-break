@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
-import '../generated/l10n/app_localizations.dart';
+import '../l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../app.dart';
 import '../services/timer_service.dart';
 import '../services/permission_service.dart';
+import '../services/notification_service.dart';
+import 'settings_screen.dart';
+import 'about_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -15,30 +18,55 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   final _timerService = TimerService();
   final _permissionService = PermissionService();
+  final _notificationService = NotificationService();
 
   bool _isEnabled = false;
   int _intervalMinutes = 20;
   bool _loading = true;
-
-  static const _intervals = [5, 10, 15, 20, 25, 30, 45, 60];
+  int _navIndex = 0;
 
   @override
   void initState() {
     super.initState();
+    print('[HomeScreen] initState');
     _loadState();
   }
 
   Future<void> _loadState() async {
     final settings = await _timerService.loadSettings();
     final running = await _timerService.isServiceRunning();
-    setState(() {
-      _isEnabled = settings.enabled && running;
-      _intervalMinutes = settings.intervalMinutes;
-      _loading = false;
-    });
+
+    // Если настройки говорят "включено" но сервис не запущен —
+    // автоматически запускаем (например после перезагрузки Windows)
+    if (settings.enabled && !running && mounted) {
+      final l = AppLocalizations.of(context);
+      if (l != null) {
+        await _timerService.startService(
+          settings.intervalMinutes,
+          notificationTitle: l.notificationTitle,
+          notificationBodies: [
+            l.notificationBody0,
+            l.notificationBody1,
+            l.notificationBody2,
+            l.notificationBody3,
+            l.notificationBody4,
+            l.notificationBody5,
+          ],
+          showNotification: (title, body) =>
+              _notificationService.showNotification(title: title, body: body),
+        );
+      }
+    }
+
+    if (mounted) {
+      setState(() {
+        _isEnabled = settings.enabled;
+        _intervalMinutes = settings.intervalMinutes;
+        _loading = false;
+      });
+    }
   }
 
-  /// Собирает список всех вариантов текста уведомления из локализации
   List<String> _notificationBodies(AppLocalizations l) => [
         l.notificationBody0,
         l.notificationBody1,
@@ -49,19 +77,28 @@ class _HomeScreenState extends State<HomeScreen> {
       ];
 
   Future<void> _toggle(bool value) async {
-    final l = AppLocalizations.of(context)!;
+    print('[HomeScreen] _toggle called: $value');
+    final l = AppLocalizations.of(context);
+    print('[HomeScreen] l=$l');
+    if (l == null) return;
+
     if (value) {
       final hasPermission =
           await _permissionService.requestNotificationPermission();
+      print('[HomeScreen] permission=$hasPermission');
       if (!hasPermission) {
-        _showPermissionDialog();
+        if (mounted) _showPermissionDialog();
         return;
       }
+      print('[HomeScreen] calling startService...');
       await _timerService.startService(
         _intervalMinutes,
         notificationTitle: l.notificationTitle,
         notificationBodies: _notificationBodies(l),
+        showNotification: (title, body) =>
+            _notificationService.showNotification(title: title, body: body),
       );
+      print('[HomeScreen] startService done');
     } else {
       await _timerService.stopService();
     }
@@ -70,34 +107,17 @@ class _HomeScreenState extends State<HomeScreen> {
     setState(() => _isEnabled = value);
   }
 
-  Future<void> _onIntervalChanged(int? newInterval) async {
-    if (newInterval == null) return;
-    final l = AppLocalizations.of(context)!;
-    setState(() => _intervalMinutes = newInterval);
+  Future<void> _onIntervalChanged(double value) async {
+    if (_isEnabled) return;
+    final minutes = value.round();
+    setState(() => _intervalMinutes = minutes);
     await _timerService.saveSettings(
-        enabled: _isEnabled, intervalMinutes: newInterval);
-    if (_isEnabled) {
-      await _timerService.startService(
-        newInterval,
-        notificationTitle: l.notificationTitle,
-        notificationBodies: _notificationBodies(l),
-      );
-    }
-  }
-
-  Future<void> _setTheme(ThemeMode mode) async {
-    themeNotifier.value = mode;
-    final prefs = await SharedPreferences.getInstance();
-    final key = switch (mode) {
-      ThemeMode.light  => 'light',
-      ThemeMode.dark   => 'dark',
-      ThemeMode.system => 'system',
-    };
-    await prefs.setString('theme_mode', key);
+        enabled: _isEnabled, intervalMinutes: minutes);
   }
 
   void _showPermissionDialog() {
-    final l = AppLocalizations.of(context)!;
+    final l = AppLocalizations.of(context);
+    if (l == null) return;
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -119,180 +139,150 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context)!;
+    final l = AppLocalizations.of(context);
+    if (l == null) {
+      print('[HomeScreen] AppLocalizations is NULL!');
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
     final colors = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
+
+    final pages = [
+      _MainPage(
+        isEnabled: _isEnabled,
+        intervalMinutes: _intervalMinutes,
+        onToggle: _toggle,
+        onIntervalChanged: _onIntervalChanged,
+        l: l,
+        colors: colors,
+      ),
+      SettingsScreen(timerActive: _isEnabled),
+      const AboutScreen(),
+    ];
 
     return Scaffold(
       backgroundColor: colors.surface,
       body: _loading
           ? const Center(child: CircularProgressIndicator())
-          : SafeArea(
-              child: Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                l.appTitle,
-                                style: textTheme.headlineLarge?.copyWith(
-                                  fontWeight: FontWeight.bold,
-                                  color: colors.onSurface,
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                l.appSubtitle,
-                                style: textTheme.bodyMedium?.copyWith(
-                                  color: colors.onSurfaceVariant,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        _ThemeToggle(
-                          current: themeNotifier.value,
-                          onChanged: _setTheme,
-                        ),
-                      ],
-                    ),
-
-                    const SizedBox(height: 40),
-
-                    _StatusCard(
-                      isEnabled: _isEnabled,
-                      intervalMinutes: _intervalMinutes,
-                      onToggle: _toggle,
-                      colors: colors,
-                      textTheme: textTheme,
-                      l: l,
-                    ),
-
-                    const SizedBox(height: 24),
-
-                    _IntervalSelector(
-                      selected: _intervalMinutes,
-                      intervals: _intervals,
-                      onChanged: _onIntervalChanged,
-                      colors: colors,
-                      textTheme: textTheme,
-                      l: l,
-                    ),
-
-                    const Spacer(),
-
-                    _RuleHint(colors: colors, textTheme: textTheme, l: l),
-                  ],
-                ),
-              ),
-            ),
-    );
-  }
-}
-
-// -----------------------------------------------------------------------------
-// Переключатель темы
-// -----------------------------------------------------------------------------
-
-class _ThemeToggle extends StatelessWidget {
-  final ThemeMode current;
-  final ValueChanged<ThemeMode> onChanged;
-
-  const _ThemeToggle({required this.current, required this.onChanged});
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return ValueListenableBuilder<ThemeMode>(
-      valueListenable: themeNotifier,
-      builder: (context, mode, _) {
-        return Container(
-          decoration: BoxDecoration(
-            color: colors.surfaceContainerHighest,
-            borderRadius: BorderRadius.circular(12),
+          : pages[_navIndex],
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _navIndex,
+        onDestinationSelected: (i) => setState(() => _navIndex = i),
+        destinations: [
+          NavigationDestination(
+            icon: const Icon(Icons.timer_outlined),
+            selectedIcon: const Icon(Icons.timer),
+            label: l.navHome,
           ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              _ThemeBtn(
-                icon: Icons.brightness_auto,
-                selected: mode == ThemeMode.system,
-                onTap: () => onChanged(ThemeMode.system),
-                colors: colors,
-                tooltip: 'System / Системная',
-              ),
-              _ThemeBtn(
-                icon: Icons.light_mode,
-                selected: mode == ThemeMode.light,
-                onTap: () => onChanged(ThemeMode.light),
-                colors: colors,
-                tooltip: 'Light / Светлая',
-              ),
-              _ThemeBtn(
-                icon: Icons.dark_mode,
-                selected: mode == ThemeMode.dark,
-                onTap: () => onChanged(ThemeMode.dark),
-                colors: colors,
-                tooltip: 'Dark / Тёмная',
-              ),
-            ],
+          NavigationDestination(
+            icon: const Icon(Icons.settings_outlined),
+            selectedIcon: const Icon(Icons.settings),
+            label: l.navSettings,
           ),
-        );
-      },
-    );
-  }
-}
-
-class _ThemeBtn extends StatelessWidget {
-  final IconData icon;
-  final bool selected;
-  final VoidCallback onTap;
-  final ColorScheme colors;
-  final String tooltip;
-
-  const _ThemeBtn({
-    required this.icon,
-    required this.selected,
-    required this.onTap,
-    required this.colors,
-    required this.tooltip,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Tooltip(
-      message: tooltip,
-      child: GestureDetector(
-        onTap: onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            color: selected ? colors.primary : Colors.transparent,
-            borderRadius: BorderRadius.circular(10),
+          NavigationDestination(
+            icon: const Icon(Icons.info_outline),
+            selectedIcon: const Icon(Icons.info),
+            label: l.navAbout,
           ),
-          child: Icon(
-            icon,
-            size: 20,
-            color: selected ? colors.onPrimary : colors.onSurfaceVariant,
-          ),
-        ),
+        ],
       ),
     );
   }
 }
 
-// -----------------------------------------------------------------------------
-// Карточка статуса
-// -----------------------------------------------------------------------------
+class _MainPage extends StatelessWidget {
+  final bool isEnabled;
+  final int intervalMinutes;
+  final ValueChanged<bool> onToggle;
+  final ValueChanged<double> onIntervalChanged;
+  final AppLocalizations l;
+  final ColorScheme colors;
+
+  const _MainPage({
+    required this.isEnabled,
+    required this.intervalMinutes,
+    required this.onToggle,
+    required this.onIntervalChanged,
+    required this.l,
+    required this.colors,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l.appTitle,
+                  style: textTheme.headlineLarge?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: colors.onSurface,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  l.appSubtitle,
+                  style: textTheme.bodyMedium?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 40),
+            _StatusCard(
+              isEnabled: isEnabled,
+              intervalMinutes: intervalMinutes,
+              onToggle: onToggle,
+              colors: colors,
+              textTheme: textTheme,
+              l: l,
+            ),
+            const SizedBox(height: 32),
+            Text(
+              l.intervalLabel,
+              style: textTheme.titleSmall?.copyWith(
+                color: colors.onSurfaceVariant,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Expanded(
+                  child: Slider(
+                    value: intervalMinutes.toDouble(),
+                    min: 1,
+                    max: 60,
+                    divisions: 59,
+                    onChanged: isEnabled ? null : onIntervalChanged,
+                  ),
+                ),
+                SizedBox(
+                  width: 56,
+                  child: Text(
+                    l.intervalValue(intervalMinutes),
+                    style: textTheme.bodyMedium?.copyWith(
+                      color: colors.primary,
+                      fontWeight: FontWeight.bold,
+                    ),
+                    textAlign: TextAlign.end,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
 
 class _StatusCard extends StatelessWidget {
   final bool isEnabled;
@@ -364,106 +354,6 @@ class _StatusCard extends StatelessWidget {
             ),
           ),
           Switch(value: isEnabled, onChanged: onToggle),
-        ],
-      ),
-    );
-  }
-}
-
-// -----------------------------------------------------------------------------
-// Выбор интервала
-// -----------------------------------------------------------------------------
-
-class _IntervalSelector extends StatelessWidget {
-  final int selected;
-  final List<int> intervals;
-  final ValueChanged<int?> onChanged;
-  final ColorScheme colors;
-  final TextTheme textTheme;
-  final AppLocalizations l;
-
-  const _IntervalSelector({
-    required this.selected,
-    required this.intervals,
-    required this.onChanged,
-    required this.colors,
-    required this.textTheme,
-    required this.l,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          l.intervalLabel,
-          style: textTheme.titleSmall?.copyWith(
-            color: colors.onSurfaceVariant,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        const SizedBox(height: 12),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: intervals.map((minutes) {
-            final isSelected = minutes == selected;
-            final label = minutes >= 60
-                ? l.intervalHour
-                : l.intervalMinutes(minutes);
-            return ChoiceChip(
-              label: Text(label),
-              selected: isSelected,
-              onSelected: (_) => onChanged(minutes),
-              selectedColor: colors.primary,
-              labelStyle: TextStyle(
-                color: isSelected ? colors.onPrimary : colors.onSurface,
-                fontWeight:
-                    isSelected ? FontWeight.bold : FontWeight.normal,
-              ),
-            );
-          }).toList(),
-        ),
-      ],
-    );
-  }
-}
-
-// -----------------------------------------------------------------------------
-// Подсказка про правило 20-20-20
-// -----------------------------------------------------------------------------
-
-class _RuleHint extends StatelessWidget {
-  final ColorScheme colors;
-  final TextTheme textTheme;
-  final AppLocalizations l;
-
-  const _RuleHint(
-      {required this.colors, required this.textTheme, required this.l});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: colors.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(Icons.info_outline, color: colors.primary, size: 20),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              l.hintText,
-              style: textTheme.bodySmall?.copyWith(
-                color: colors.onSurfaceVariant,
-                height: 1.5,
-              ),
-            ),
-          ),
         ],
       ),
     );

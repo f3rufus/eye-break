@@ -10,18 +10,17 @@ android {
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
-        // Включаем desugaring — требуется для flutter_local_notifications
         isCoreLibraryDesugaringEnabled = true
-        sourceCompatibility = JavaVersion.VERSION_1_8
-        targetCompatibility = JavaVersion.VERSION_1_8
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
     }
 
     kotlinOptions {
-        jvmTarget = "1.8"
+        jvmTarget = "17"
     }
 
     defaultConfig {
-        applicationId = "com.example.eye_break"
+        applicationId = "f3rufus.eye_break"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
@@ -41,4 +40,6 @@ flutter {
 
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.0.4")
+    // WorkManager — надёжный запуск задач при загрузке устройства
+    implementation("androidx.work:work-runtime-ktx:2.9.0")
 }

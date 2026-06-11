@@ -1,54 +1,112 @@
 {
   "@@locale": "en",
-
   "appTitle": "Eye Break",
   "appSubtitle": "20-20-20 rule for eye health",
-
-  "statusActive": "Protection active",
-  "statusInactive": "Protection off",
+  "navHome": "Home",
+  "navSettings": "Settings",
+  "navAbout": "About",
+  "statusActive": "Reminders active",
+  "statusInactive": "Reminders off",
   "statusDescActive": "Reminder every {minutes} min",
   "@statusDescActive": {
     "placeholders": {
-      "minutes": { "type": "int" }
+      "minutes": {
+        "type": "int"
+      }
     }
   },
   "statusDescInactive": "Tap to enable",
-
   "intervalLabel": "Reminder interval",
-  "intervalMinutes": "{minutes} min",
-  "@intervalMinutes": {
+  "intervalValue": "{minutes} min",
+  "@intervalValue": {
     "placeholders": {
-      "minutes": { "type": "int" }
+      "minutes": {
+        "type": "int"
+      }
     }
   },
-  "intervalHour": "1 hr",
-
-  "hintText": "Every 20 minutes, look at something ~20 feet away for 20 seconds. This relieves eye strain.",
-
+  "settingsTitle": "Settings",
+  "settingsTheme": "Theme",
+  "themeSystem": "System",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "settingsLanguage": "Interface language",
+  "langSystem": "System",
+  "langEnglish": "English",
+  "langRussian": "Русский",
+  "settingsAboutAutostart": "Important notice about autostart",
+  "settingsScreenOffReset": "Reset timer after screen off",
+  "settingsScreenOffResetDesc": "If the screen is off longer than this, the timer resets",
+  "settingsScreenOffResetValue": "{seconds} sec",
+  "@settingsScreenOffResetValue": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsFreezeTimer": "Freeze timer after idle",
+  "settingsFreezeTimerDesc": "Stop counting if no activity for this long",
+  "settingsFreezeValue": "{seconds} sec",
+  "@settingsFreezeValue": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsResetTimer": "Reset timer after idle",
+  "settingsResetTimerDesc": "Reset the timer if idle for this long",
+  "settingsResetValue": "{seconds} sec",
+  "@settingsResetValue": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsStartup": "Launch at Windows startup",
+  "settingsStartupDesc": "Eye Break will start automatically when you log in",
+  "settingsScreenshot": "Screen change detection (coming soon)",
+  "settingsScreenshotDesc": "Detect activity by comparing screenshots — catches video players not registered in system media",
+  "popupAndroidTitle": "How the timer works",
+  "popupAndroidBody": "The timer runs while your screen is on and unlocked.\n\nIf your screen turns off briefly (less than the time you set here), the timer continues where it left off — a short interruption won't reset your progress.\n\nIf the screen stays off longer, the timer resets. You've taken a real break!",
+  "popupWindowsTitle": "How the timers work",
+  "popupWindowsBody": "Eye Break uses three internal timers:\n\n⏱ Main timer — counts your active screen time and fires a reminder when the interval is reached.\n\n❄️ Freeze timer — if you stop moving the mouse or typing, the main timer pauses after this threshold. This prevents false reminders when you've stepped away or are reading a long static page.\nIncrease this value if you often read long texts without touching the mouse. Decrease it if you frequently glance away from the screen — the timer will then be more accurate.\n\n🔄 Reset timer — if the pause lasts even longer, the main timer resets to zero. You've taken a real break, so the count starts fresh when you return.\nIncrease this value if you want only long breaks to reset the timer. Decrease it if reminders feel too frequent despite you regularly stepping away.\n\nThese settings let you tune Eye Break to your habits. Regular breaks matter — but so does not getting annoyed by reminders that feel unfair.",
+  "popupClose": "Got it",
+  "aboutTitle": "About Eye Break",
+  "aboutVersion": "Version {version}",
+  "@aboutVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutBody": "Staring at a screen for extended periods forces your eye muscles to hold a fixed focus — like holding your arm in one position for hours. Over time, this causes eye strain, headaches, blurred vision, and in the long term may contribute to myopia progression.\n\nThe American Academy of Ophthalmology recommends the 20-20-20 rule: every 20 minutes, look at something about 20 feet (6 metres) away for at least 20 seconds. This gives your eye muscles a chance to relax.\n\nEye Break reminds you to do exactly that — and only counts time while you're actually in front of the screen.",
+  "aboutSourceCode": "Source code on GitHub",
+  "aboutCopyright": "© 2026 f3rufus — MIT License",
   "notificationTitle": "Rest your eyes 👁️",
-
   "notificationBody0": "Look at something 20 feet away for 20 seconds. Your eyes will thank you.",
   "notificationBody1": "Time for a 20-second eye break! Find a distant object (~20 ft) and focus on it.",
   "notificationBody2": "20-20-20 reminder: look 20 feet away for 20 seconds to relax your eye muscles.",
   "notificationBody3": "Give your eyes a rest — pick any object 20 feet away and stare at it for 20 seconds.",
   "notificationBody4": "Eye break time! Gaze into the distance (~20 ft) for just 20 seconds.",
   "notificationBody5": "Your eyes have been working hard. Look at something far away (~20 ft) for 20 seconds.",
-
   "serviceNotificationTitle": "Eye Break is active",
   "serviceNotificationDesc": "Reminder in {minutes} min",
   "@serviceNotificationDesc": {
     "placeholders": {
-      "minutes": { "type": "int" }
+      "minutes": {
+        "type": "int"
+      }
     }
   },
-
   "permissionDialogTitle": "Permission required",
   "permissionDialogBody": "Eye Break needs permission to show notifications. Please open settings and enable notifications for Eye Break.",
   "permissionDialogCancel": "Cancel",
   "permissionDialogSettings": "Open settings",
-
-  "themeSystem": "System",
-  "themeLight": "Light",
-  "themeDark": "Dark",
-  "themeLabel": "Theme"
+  "settingsAutostart": "Launch on device startup",
+  "settingsAutostartDesc": "Eye Break will start automatically after reboot",
+  "settingsAutostartHint": "Some manufacturers (Samsung, Xiaomi, etc.) may prevent background apps from auto-starting. If reminders stop after reboot, check your battery optimization settings."
 }

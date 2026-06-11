@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'generated/l10n/app_localizations.dart';
+import 'l10n/app_localizations.dart';
 import 'screens/home_screen.dart';
 
-// Глобальный notifier — меняет тему без перезапуска приложения
+// Глобальный notifier темы
 final themeNotifier = ValueNotifier<ThemeMode>(ThemeMode.system);
+
+// Глобальный notifier языка (null = системный)
+final localeNotifier = ValueNotifier<Locale?>(null);
 
 Future<void> loadSavedTheme() async {
   final prefs = await SharedPreferences.getInstance();
@@ -17,6 +20,16 @@ Future<void> loadSavedTheme() async {
   };
 }
 
+Future<void> loadSavedLocale() async {
+  final prefs = await SharedPreferences.getInstance();
+  final saved = prefs.getString('app_locale') ?? 'system';
+  localeNotifier.value = switch (saved) {
+    'en' => const Locale('en'),
+    'ru' => const Locale('ru'),
+    _ => null, // системный
+  };
+}
+
 class EyeBreakApp extends StatelessWidget {
   const EyeBreakApp({super.key});
 
@@ -25,28 +38,22 @@ class EyeBreakApp extends StatelessWidget {
     return ValueListenableBuilder<ThemeMode>(
       valueListenable: themeNotifier,
       builder: (context, themeMode, _) {
-        return MaterialApp(
-          title: 'Eye Break',
-          debugShowCheckedModeBanner: false,
-
-          // Локализация
-          localizationsDelegates: const [
-            AppLocalizations.delegate,
-            GlobalMaterialLocalizations.delegate,
-            GlobalWidgetsLocalizations.delegate,
-            GlobalCupertinoLocalizations.delegate,
-          ],
-          supportedLocales: const [
-            Locale('en'),
-            Locale('ru'),
-          ],
-
-          // Тема
-          theme: _buildTheme(Brightness.light),
-          darkTheme: _buildTheme(Brightness.dark),
-          themeMode: themeMode,
-
-          home: const HomeScreen(),
+        return ValueListenableBuilder<Locale?>(
+          valueListenable: localeNotifier,
+          builder: (context, locale, _) {
+            return MaterialApp(
+              title: 'Eye Break',
+              debugShowCheckedModeBanner: false,
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              // null = использовать системный язык
+              locale: locale,
+              theme: _buildTheme(Brightness.light),
+              darkTheme: _buildTheme(Brightness.dark),
+              themeMode: themeMode,
+              home: const HomeScreen(),
+            );
+          },
         );
       },
     );

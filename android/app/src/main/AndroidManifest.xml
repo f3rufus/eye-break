@@ -1,15 +1,15 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Уведомления (Android 13+) -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
-    <!-- Foreground service -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
-    <!-- Тип foreground service — обязателен на Android 14+ -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/>
-    <!-- Запуск при загрузке устройства -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
-    <!-- Wake lock -->
     <uses-permission android:name="android.permission.WAKE_LOCK"/>
+    <!-- Разрешение для запуска foreground service при загрузке (Android 12+) -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM"/>
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
 
     <application
         android:label="Eye Break"
@@ -33,10 +33,6 @@
             </intent-filter>
         </activity>
 
-        <!--
-            foregroundServiceType="specialUse" обязателен на Android 14+.
-            На более старых версиях Android этот атрибут просто игнорируется.
-        -->
         <service
             android:name=".EyeBreakForegroundService"
             android:foregroundServiceType="specialUse"
@@ -46,23 +42,13 @@
                 android:value="eye_break_timer"/>
         </service>
 
-        <!-- BroadcastReceiver — события экрана -->
-        <receiver
-            android:name=".ScreenEventReceiver"
-            android:exported="false">
-            <intent-filter>
-                <action android:name="android.intent.action.SCREEN_ON"/>
-                <action android:name="android.intent.action.SCREEN_OFF"/>
-                <action android:name="android.intent.action.USER_PRESENT"/>
-            </intent-filter>
-        </receiver>
-
-        <!-- Автозапуск при загрузке устройства -->
         <receiver
             android:name=".BootReceiver"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED"/>
+                <action android:name="android.intent.action.QUICKBOOT_POWERON"/>
+                <category android:name="android.intent.category.DEFAULT"/>
             </intent-filter>
         </receiver>
 

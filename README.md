@@ -6,13 +6,7 @@ A smart eye break reminder for Android that follows the **20-20-20 rule**: every
 
 Unlike most reminder apps, Eye Break only counts time while your screen is actually on and unlocked — so you won't get spammed with reminders when you're not using your device.
 
----
-
-### History and Reason for Creation
-
-My grandfather was diagnosed with macular degeneration, and doctors recommended that he avoid eye strain to slow down his vision loss. With no other entertainment, he spends a lot of time playing card games on his tablet, and of course, he forgets to take regular breaks, which are crucial. I started looking for an app that would remind him to take breaks only when he's actually using the tablet, rather than ringing every 20 minutes like a simple timer. But I couldn't find any such apps (maybe they exist, I just couldn't find them). So I decided to use AI to create my own app to solve this problem. I'm now making the app open source in the hopes that it will help someone else preserve their vision.
-
-The app code is written using Claude. I've only verified the logic, localized it, and tested the app.
+--- 
 
 ### How it works
 
@@ -100,7 +94,9 @@ Some ideas for future improvements:
 
 ### License
 
-[MIT](LICENSE) © 2026 f3rufus
+This project is licensed under the **GNU General Public License v3 (GPLv3)**. 
+
+You are free to use, modify, and distribute this source code, provided that any derivative works or copies are also kept open-source and published under the same **GNU GPL v3** license with attribution. Commercial use of this code in closed proproprietary software is strictly prohibited.
 
 ---
 
@@ -109,12 +105,6 @@ Some ideas for future improvements:
 Умное приложение-напоминалка для Android, реализующее **правило 20-20-20**: каждые 20 минут смотри на предмет в 20 футах (~6 метров) в течение 20 секунд — это снижает усталость глаз.
 
 В отличие от большинства подобных приложений, Eye Break считает время **только пока экран включён и разблокирован**.
-
-### История и причина создания
-
-У моего дедушки выявили макулярную дистрофию сетчатки, и врачи рекомендовали ему не переутомлять глаза, чтобы замедлить потерю зрения. За отсутствием иных развлечений, он очень много времени проводит за игрой в карточные игры на планшете, и конечно же забывает делать регулярные перерывы, которые здесь крайне важны. Я стал искать приложение, которое бы могло напоминать ему сделать перерыв только когда он действительно пользуется планшетом, а не звенит каждые 20 минут как простой таймер. Но я не обнаружил ни одного такого приложения (возможно, они существуют, просто я не нашел). Тогда я решил с помощью AI написать собственное приложение для решения этой задачи. Теперь выкладываю приложение в открытый доступ в надежде, что приложение поможет кому-нибудь ещё сохранить своё зрение.
-
-Код приложения написан с помощью Claude. Я только проверил логику, сделал локализацию и протестировал приложение.
 
 ### Как это работает
 
@@ -154,6 +144,8 @@ flutter run
 - [ ] Расписание (например, не напоминать ночью)
 - [ ] Пользовательский текст уведомлений
 
-### Лицензия
+### 📄 Лицензия / License
 
-[MIT](LICENSE) © 2026 f3rufus
+Этот проект распространяется под свободной лицензией **GNU GPL v3**. 
+
+Вы можете свободно использовать, изменять и распространять исходный код этого расширения, при условии, что любые производные работы или копии приложения также будут открыты и опубликованы под аналогичной лицензией **GNU GPL v3** с сохранением авторства. Коммерческое использование кода в закрытых проприетарных продуктах строго запрещено.

@@ -6,151 +6,168 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.Build
-import android.os.CountDownTimer
 import android.os.IBinder
 import android.os.SystemClock
 import androidx.core.app.NotificationCompat
+import java.util.Timer
+import java.util.TimerTask
 
 class EyeBreakForegroundService : Service() {
 
     companion object {
         const val ACTION_START = "ACTION_START"
-        const val ACTION_STOP = "ACTION_STOP"
-        const val EXTRA_INTERVAL_MINUTES = "intervalMinutes"
-        const val EXTRA_NOTIFICATION_TITLE = "notificationTitle"
-        const val EXTRA_NOTIFICATION_BODIES = "notificationBodies"
+        const val ACTION_STOP  = "ACTION_STOP"
+
+        const val EXTRA_INTERVAL_MINUTES      = "intervalMinutes"
+        const val EXTRA_NOTIFICATION_TITLE    = "notificationTitle"
+        const val EXTRA_NOTIFICATION_BODIES   = "notificationBodies"
+        const val EXTRA_SCREEN_OFF_RESET_SEC  = "screenOffResetSec"
+        const val EXTRA_FREEZE_SEC            = "freezeSec"
+        const val EXTRA_RESET_SEC             = "resetSec"
 
         const val NOTIFICATION_CHANNEL_SERVICE = "eye_break_service"
-        const val NOTIFICATION_CHANNEL_ALERT = "eye_break_alert"
+        const val NOTIFICATION_CHANNEL_ALERT   = "eye_break_alert"
         const val NOTIFICATION_ID_SERVICE = 1
-        const val NOTIFICATION_ID_ALERT = 2
-
-        const val SCREEN_OFF_RESET_THRESHOLD_MS = 60_000L
+        const val NOTIFICATION_ID_ALERT   = 2
 
         var isRunning = false
             private set
     }
 
-    private var intervalMinutes: Int = 20
-    private var notificationTitle: String = "Eye Break"
-    private var notificationBodies: List<String> = listOf("Look 20 feet away for 20 seconds.")
+    // ── Настройки ──────────────────────────────────────────────────────────
+    private var intervalMs        = 20 * 60 * 1000L   // интервал напоминания
+    private var screenOffResetMs  = 60_000L            // сброс при выключении экрана
+    private var freezeThresholdMs = 0L                 // заморозка (0 = не используется на Android)
+    private var resetThresholdMs  = 0L                 // сброс по паузе (0 = не используется)
+    private var notificationTitle = "Eye Break"
+    private var notificationBodies = listOf("Look away for 20 seconds.")
 
-    private var timer: CountDownTimer? = null
+    // ── Состояние трёх таймеров ────────────────────────────────────────────
+    private var t1Ms = 0L   // основной — накопленное активное время
+    private var t2Ms = 0L   // сброс по паузе (резерв, на Android не используется активно)
+    private var t3Ms = 0L   // заморозка (резерв)
+
+    private var isScreenOn      = true
+    private var screenOffTime   = 0L   // когда экран выключился
+    private var tickTimer: Timer? = null
     private var screenReceiver: BroadcastReceiver? = null
-    private var isScreenOn = true
-    private var elapsedBeforeScreenOff: Long = 0L
-    private var screenOffTimestamp: Long = 0L
 
-    // -------------------------------------------------------------------------
-    // Lifecycle
-    // -------------------------------------------------------------------------
+    // ── Lifecycle ──────────────────────────────────────────────────────────
 
     override fun onCreate() {
         super.onCreate()
         createNotificationChannels()
-        registerScreenReceiver()
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
             ACTION_START -> {
-                intervalMinutes = intent.getIntExtra(EXTRA_INTERVAL_MINUTES, 20)
-                notificationTitle = intent.getStringExtra(EXTRA_NOTIFICATION_TITLE) ?: "Eye Break"
-                notificationBodies = intent.getStringArrayListExtra(EXTRA_NOTIFICATION_BODIES)
-                    ?: listOf("Look 20 feet away for 20 seconds.")
-
+                applyExtras(intent)
                 isRunning = true
-                elapsedBeforeScreenOff = 0L
+                t1Ms = 0L; t2Ms = 0L; t3Ms = 0L
                 startForeground(NOTIFICATION_ID_SERVICE, buildServiceNotification())
-                startTimer(remainingMs())
+                registerScreenReceiver()
+                startTicker()
             }
             ACTION_STOP -> {
-                stopTimer()
-                isRunning = false
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-                    stopForeground(STOP_FOREGROUND_REMOVE)
-                } else {
-                    @Suppress("DEPRECATION")
-                    stopForeground(true)
-                }
-                stopSelf()
+                stopEverything()
+                return START_NOT_STICKY
             }
         }
         return START_STICKY
     }
 
+    override fun onTaskRemoved(rootIntent: Intent?) {
+        super.onTaskRemoved(rootIntent)
+        if (!isRunning) return
+        // Перезапускаем сервис через AlarmManager после смахивания приложения
+        val restartIntent = Intent(applicationContext, EyeBreakForegroundService::class.java).apply {
+            action = ACTION_START
+            putExtra(EXTRA_INTERVAL_MINUTES, (intervalMs / 60_000).toInt())
+            putExtra(EXTRA_NOTIFICATION_TITLE, notificationTitle)
+            putStringArrayListExtra(EXTRA_NOTIFICATION_BODIES, ArrayList(notificationBodies))
+            putExtra(EXTRA_SCREEN_OFF_RESET_SEC, (screenOffResetMs / 1000).toInt())
+        }
+        val pi = PendingIntent.getService(
+            applicationContext, 1, restartIntent,
+            PendingIntent.FLAG_ONE_SHOT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val am = getSystemService(ALARM_SERVICE) as AlarmManager
+        am.set(AlarmManager.ELAPSED_REALTIME, SystemClock.elapsedRealtime() + 1000, pi)
+    }
+
     override fun onDestroy() {
-        stopTimer()
-        unregisterScreenReceiver()
-        isRunning = false
+        stopEverything()
         super.onDestroy()
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
-    // -------------------------------------------------------------------------
-    // Timer
-    // -------------------------------------------------------------------------
+    // ── Настройки из Intent ────────────────────────────────────────────────
 
-    private fun remainingMs(): Long {
-        val totalMs = intervalMinutes * 60 * 1000L
-        return (totalMs - elapsedBeforeScreenOff).coerceAtLeast(1000L)
+    private fun applyExtras(intent: Intent) {
+        val mins = intent.getIntExtra(EXTRA_INTERVAL_MINUTES, 20)
+        intervalMs = mins * 60_000L
+        notificationTitle = intent.getStringExtra(EXTRA_NOTIFICATION_TITLE) ?: "Eye Break"
+        val bodies = intent.getStringArrayListExtra(EXTRA_NOTIFICATION_BODIES)
+        if (!bodies.isNullOrEmpty()) notificationBodies = bodies
+        screenOffResetMs  = intent.getIntExtra(EXTRA_SCREEN_OFF_RESET_SEC, 60) * 1000L
     }
 
-    private fun startTimer(durationMs: Long) {
-        stopTimer()
-        timer = object : CountDownTimer(durationMs, 1000L) {
-            override fun onTick(millisUntilFinished: Long) {
-                elapsedBeforeScreenOff = intervalMinutes * 60 * 1000L - millisUntilFinished
+    // ── Основной тикер (каждую секунду) ───────────────────────────────────
+
+    private fun startTicker() {
+        tickTimer?.cancel()
+        tickTimer = Timer()
+        tickTimer!!.scheduleAtFixedRate(object : TimerTask() {
+            override fun run() {
+                if (!isScreenOn) return   // экран выключен — таймер на паузе
+
+                t1Ms += 1000
+                if (t1Ms >= intervalMs) {
+                    t1Ms = 0L
+                    showBreakNotification()
+                }
             }
-            override fun onFinish() {
-                elapsedBeforeScreenOff = 0L
-                if (isScreenOn) showBreakNotification()
-                startTimer(intervalMinutes * 60 * 1000L)
-            }
-        }.start()
+        }, 1000, 1000)
     }
 
-    private fun stopTimer() {
-        timer?.cancel()
-        timer = null
-    }
-
-    // -------------------------------------------------------------------------
-    // Screen events
-    // -------------------------------------------------------------------------
-
-    private fun onScreenOff() {
-        isScreenOn = false
-        screenOffTimestamp = SystemClock.elapsedRealtime()
-        stopTimer()
-    }
-
-    private fun onScreenUnlocked() {
-        isScreenOn = true
-        val offDuration = SystemClock.elapsedRealtime() - screenOffTimestamp
-        if (offDuration >= SCREEN_OFF_RESET_THRESHOLD_MS) {
-            elapsedBeforeScreenOff = 0L
+    private fun stopEverything() {
+        tickTimer?.cancel()
+        tickTimer = null
+        unregisterScreenReceiver()
+        isRunning = false
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            stopForeground(STOP_FOREGROUND_REMOVE)
+        } else {
+            @Suppress("DEPRECATION")
+            stopForeground(true)
         }
-        startTimer(remainingMs())
+        stopSelf()
     }
 
-    private fun onScreenOn() {
-        isScreenOn = true
-        // Таймер запустим только по USER_PRESENT
-    }
-
-    // -------------------------------------------------------------------------
-    // BroadcastReceiver
-    // -------------------------------------------------------------------------
+    // ── BroadcastReceiver для событий экрана ──────────────────────────────
 
     private fun registerScreenReceiver() {
         screenReceiver = object : BroadcastReceiver() {
             override fun onReceive(context: Context, intent: Intent) {
                 when (intent.action) {
-                    Intent.ACTION_SCREEN_OFF -> onScreenOff()
-                    Intent.ACTION_SCREEN_ON -> onScreenOn()
-                    Intent.ACTION_USER_PRESENT -> onScreenUnlocked()
+                    Intent.ACTION_SCREEN_OFF -> {
+                        isScreenOn = false
+                        screenOffTime = SystemClock.elapsedRealtime()
+                    }
+                    Intent.ACTION_SCREEN_ON -> {
+                        // ждём USER_PRESENT (разблокировку)
+                    }
+                    Intent.ACTION_USER_PRESENT -> {
+                        val offDuration = SystemClock.elapsedRealtime() - screenOffTime
+                        if (offDuration >= screenOffResetMs) {
+                            // Экран был выключен дольше порога — сбрасываем таймер
+                            t1Ms = 0L
+                        }
+                        // Иначе продолжаем с того же места
+                        isScreenOn = true
+                    }
                 }
             }
         }
@@ -169,30 +186,24 @@ class EyeBreakForegroundService : Service() {
         screenReceiver = null
     }
 
-    // -------------------------------------------------------------------------
-    // Notifications
-    // -------------------------------------------------------------------------
+    // ── Уведомления ───────────────────────────────────────────────────────
 
     private fun createNotificationChannels() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val manager = getSystemService(NotificationManager::class.java)
-
             NotificationChannel(
                 NOTIFICATION_CHANNEL_SERVICE,
-                "Eye Break — service",
-                NotificationManager.IMPORTANCE_LOW
+                "Eye Break — сервис",
+                NotificationManager.IMPORTANCE_DEFAULT
             ).apply {
-                description = "Background timer"
                 setShowBadge(false)
                 manager.createNotificationChannel(this)
             }
-
             NotificationChannel(
                 NOTIFICATION_CHANNEL_ALERT,
-                "Eye Break — reminders",
+                "Eye Break — напоминания",
                 NotificationManager.IMPORTANCE_HIGH
             ).apply {
-                description = "Eye break reminders"
                 manager.createNotificationChannel(this)
             }
         }
@@ -206,7 +217,7 @@ class EyeBreakForegroundService : Service() {
         )
         return NotificationCompat.Builder(this, NOTIFICATION_CHANNEL_SERVICE)
             .setContentTitle(notificationTitle)
-            .setContentText("$intervalMinutes min")
+            .setContentText("${intervalMs / 60_000} min")
             .setSmallIcon(android.R.drawable.ic_dialog_info)
             .setContentIntent(openIntent)
             .setOngoing(true)
@@ -215,10 +226,7 @@ class EyeBreakForegroundService : Service() {
     }
 
     private fun showBreakNotification() {
-        // Случайный вариант текста
-        val body = notificationBodies.randomOrNull()
-            ?: "Look into the distance for 20 seconds."
-
+        val body = notificationBodies.random()
         val openIntent = PendingIntent.getActivity(
             this, 0,
             Intent(this, MainActivity::class.java),
